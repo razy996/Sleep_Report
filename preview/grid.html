@@ -1,4 +1,4 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Readiness grid</title>
 <style>html,body{margin:0;background:#000;overflow:hidden}.row{display:flex;gap:24px;padding:0 0 0 24px}iframe{width:393px;height:2300px;border:0;background:#000;flex:none}</style></head>
 <body><div class="row"><iframe title="Midnight"></iframe><iframe title="Morning"></iframe><iframe title="Afternoon"></iframe><iframe title="Evening"></iframe></div>
-<script>var n=['midnight','morning','afternoon','evening'],f=document.querySelectorAll('iframe');for(var i=0;i<4;i++)f[i].src='t-'+n[i]+'.html'+location.hash;</script></body></html>
+<script>var n=(new URLSearchParams(location.search).get('o')||'midnight,morning,afternoon,evening').split(','),f=document.querySelectorAll('iframe');for(var i=0;i<4;i++)if(n[i])f[i].src='t-'+n[i]+'.html'+location.hash;</script></body></html>
