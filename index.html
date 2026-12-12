@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>Your sleep report</title>
+<style>body{margin:0;background:#0f1115}</style></head><body>
+<script>
+// Your sleep data travels only in the part of the link after #, which browsers never send to GitHub.
+var TZ = 'Asia/Kuala_Lumpur';
+var APP_LINK = 'https://claude.ai/messages';
+var WELCOME_MUSIC = 'https://bandcamp.com/EmbeddedPlayer/track=3600986132/size=large/bgcol=333333/linkcol=ffffff/minimal=true/transparent=true/';
+var RECENT_SLEEP_PENALTY = 50;
+var QUALITY_RANGES = {
+  toSound:       { lo: 0, hi: 30, max: 120 },   // time to sound sleep, minutes
+  interruptions: { lo: 0, hi: 30, max: 60 },    // minutes awake in the middle of the night
+  awakenings:    { lo: 0, hi: 1,  max: 5 }      // full awakenings, times
+};
+var STAGE_COLORS = { DEEP: '#3c4ba6', REM: '#8b7cf6', LIGHT: '#a8c7fa', AWAKE: '#f6aea9' };
+var STAGE_NAMES = { DEEP: 'Deep', REM: 'REM', LIGHT: 'Light', AWAKE: 'Awake' };
+var ICONS = {
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  bed: '<path d="M3 18V7M3 13h18v5M21 13a3 3 0 0 0-3-3h-7v3"/><circle cx="7" cy="10.5" r="1.6"/>',
+  gauge: '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  wave: '<path d="M3 12h4l2-5 3 10 2-5h7"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/>',
+  steps: '<path d="M8 3c-1.7 0-2.5 2-2.5 4.5S6.3 12 8 12s2.5-2 2.5-4.5S9.7 3 8 3zM6 14.5h4V17a2 2 0 0 1-4 0z"/><path d="M16 7c-1.7 0-2.5 2-2.5 4.5S14.3 16 16 16s2.5-2 2.5-4.5S17.7 7 16 7zM14 18.5h4v.5a2 2 0 0 1-4 0z"/>',
+  pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  flame: '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2.5 2-3 4-3 6-1-1-1.5-2-1.5-3C7.5 9.5 6 12 6 15a6 6 0 0 0 6 6z"/>',
+  zone: '<path d="M4 20L14 10M14 10V16M14 10H8"/><path d="M14 4h6v6"/>'
+};
+function headline_(sm) {
+  if (sm && sm.rating) return sm.rating.word + ', ' + sm.rating.score + '/100, ' + hm_(sm.asleep);
+  if (sm && sm.end) return 'You woke at ' + Utilities.formatDate(new Date(sm.end), TZ, 'h:mm a');
+  return '';
+}
+function greeting_() {
+  var hour = Number(Utilities.formatDate(new Date(), TZ, 'H'));
+  return hour < 12 ? 'Good morning, Ray' : (hour < 18 ? 'Good afternoon, Ray' : 'Good evening, Ray');
+}
+function accent_(score) {
+  return score == null ? '#5f6368' : score >= 90 ? '#188038' : score >= 80 ? '#1967d2' : score >= 60 ? '#e37400' : '#c5221f';
+}
+function tint_(score) {
+  return score == null ? '#f1f3f4' : score >= 90 ? '#e6f4ea' : score >= 80 ? '#e8f0fe' : score >= 60 ? '#fef7e0' : '#fce8e6';
+}
+function dateLabel_(sm) {
+  return Utilities.formatDate(sm && sm.end ? new Date(sm.end) : new Date(), TZ, 'EEE d MMM');
+}
+function icon_(name, color) {
+  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>';
+}
+function tile_(t) { return '<div class="tile">' + icon_(t[0], '#9aa0a6') + '<div class="v">' + t[2] + '</div><div class="l">' + t[1] + '</div></div>'; }
+function briefCard_(link, title, label, sub, opening) {
+  var sun = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fbc75a" stroke-width="1.8" stroke-linecap="round">' +
+    '<path d="M7 17a5 5 0 0 1 10 0M3 17h18M12 6v3M5.6 9.6l1.8 1.8M18.4 9.6l-1.8 1.8M6 21h12"/></svg>';
+  var arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f1115" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+  // The tap itself must open the link (iPhone only opens the Claude app from a direct tap), so the
+  // short animation plays while the browser follows the link, and it clears when you come back.
+  var js = 'var lgT_=0;function lgOff_(){document.body.className=document.body.className.replace(/ ?go/g,"")}' +
+    'function launch_(a){try{if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){' +
+    'document.body.className+=" go";clearTimeout(lgT_);lgT_=setTimeout(lgOff_,3000)}}catch(e){}return true}' +
+    'window.addEventListener("pageshow",lgOff_);document.addEventListener("visibilitychange",function(){if(!document.hidden)lgOff_()});';
+  return '<div class="card brief"><div class="sunb">' + sun + '</div>' +
+    (title ? '<div class="bt">' + title + '</div>' : '') +
+    '<a class="cta" href="' + esc_(link) + '" target="_top" onclick="return launch_(this)">' + label + arrow + '</a>' +
+    (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>' +
+    '<div class="launch" aria-hidden="true"><div class="sky"><div class="orb"></div></div></div>' +
+    '<script>' + js + '</scr' + 'ipt>';
+}
+function welcome_(music, dateText) {
+  var sun = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fbc75a" stroke-width="1.7" stroke-linecap="round">' +
+    '<path d="M7 17a5 5 0 0 1 10 0M3 17h18M12 6v3M5.6 9.6l1.8 1.8M18.4 9.6l-1.8 1.8M6 21h12"/></svg>';
+  var js = 'var wdone_=false;' +
+    'function wplace_(){try{var m=document.getElementById("mcard"),s=document.getElementById("wslot");if(!m||!s||wdone_)return;' +
+      'var r=s.getBoundingClientRect();m.style.top=r.top+"px"}catch(e){}}' +
+    'function wopen_(){if(wdone_)return;wdone_=true;document.body.className+=" in";try{' +
+      'var w=document.getElementById("welcome");w.setAttribute("aria-hidden","true");' +
+      'setTimeout(function(){w.style.display="none";var m=document.getElementById("mcard");if(m){m.style.top="";m.className+=" done"}},650)}catch(e){}}' +
+    'window.addEventListener("resize",wplace_);setTimeout(wplace_,0);setTimeout(wplace_,300);' +
+    // A tap on the cover moves focus into Bandcamp's frame: open the report then. Two ways to notice it.
+    'function wchk_(){if(wdone_)return;var a=document.activeElement;if(a&&a.tagName==="IFRAME"){setTimeout(wopen_,350);return true}}' +
+    'window.addEventListener("blur",function(){setTimeout(wchk_,0)});' +
+    'var wint_=setInterval(function(){if(wdone_||wchk_())clearInterval(wint_)},250);';
+  return '<div class="welcome" id="welcome" onclick="wopen_()">' +
+      '<div class="wsun">' + sun + '</div>' +
+      '<div class="wh">' + esc_(greeting_()) + '</div>' +
+      '<div class="wd">' + dateText + '</div>' +
+      (music ? '<div class="wslot" id="wslot"><div class="wtap wfake">Open my report</div></div>'
+             : '<button class="wtap" type="button">Open my report</button>') +
+    '</div><script>' + js + '</scr' + 'ipt>';
+}
+function musicCard_(music) {
+  if (!music) return '';
+  return '<div class="mcard" id="mcard" aria-hidden="true"><div class="mart"><iframe src="' + esc_(music) + '" title="Blue Spring by Nathan Micay" seamless></iframe></div></div>';
+}
+function recentSleepWord_(sm) {
+  if (!sm || sm.asleep == null) return null;
+  if (sm.prevAsleep != null && sm.prevAsleep < 226) return 'Poor';
+  var m = sm.prevAsleep != null ? Math.min(sm.asleep, sm.prevAsleep) : sm.asleep;
+  return m < 330 ? 'Fair' : 'Good';
+}
+function readinessShown_(rd, rsw) {
+  if (!rd) return null;
+  var score = rsw === 'Poor' ? Math.max(1, rd.score - RECENT_SLEEP_PENALTY) : rd.score;
+  return { score: score, word: score >= 65 ? 'High' : score >= 30 ? 'Moderate' : 'Low' };
+}
+function shrBlock_(sm) {
+  var h = sm && sm.shr;
+  if (!h || !h.pts || h.pts.length < 2) return '';
+  var W = 300, H = 96, top = 8, bot = 80, n = h.pts.length;
+  var lo = Math.min(h.lo, sm.rhr != null ? sm.rhr : h.lo), hi = Math.max(h.hi, sm.rhr != null ? sm.rhr : h.hi);
+  if (hi - lo < 6) { hi += 3; lo -= 3; }
+  function y(v) { return (bot - (v - lo) / (hi - lo) * (bot - top)).toFixed(1); }
+  var line = h.pts.map(function (v, i) { return (i / (n - 1) * (W - 34)).toFixed(1) + ',' + y(v); }).join(' ');
+  var svg = '<svg class="shc" viewBox="0 0 ' + W + ' ' + H + '">' +
+    (sm.rhr != null ? '<line x1="0" x2="' + (W - 34) + '" y1="' + y(sm.rhr) + '" y2="' + y(sm.rhr) + '" stroke="#b39ddb" stroke-width="1.5" stroke-dasharray="1.5 5" stroke-linecap="round"/>' : '') +
+    '<polyline points="' + line + '" fill="none" stroke="#b388ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+    '<text x="' + W + '" y="' + (Number(y(h.hi)) + 4) + '" text-anchor="end">' + h.hi + '</text>' +
+    (Number(y(h.lo)) - Number(y(h.hi)) >= 14 ? '<text x="' + W + '" y="' + (Number(y(h.lo)) + 4) + '" text-anchor="end">' + h.lo + '</text>' : '') +
+    '</svg>';
+  var t0 = Utilities.formatDate(new Date(sm.start), TZ, 'h:mm a'), t1 = Utilities.formatDate(new Date(sm.end), TZ, 'h:mm a');
+  var bars = h.above != null && sm.rhr != null ?
+    '<div class="shb"><div class="sbl">Above resting heart rate &middot; ' + h.above + '%</div><div class="sbt"><div style="width:' + h.above + '%;background:#9575cd"></div></div>' +
+    '<div class="sbl">Below &middot; ' + (100 - h.above) + '%</div><div class="sbt"><div style="width:' + (100 - h.above) + '%;background:#d1c4e9"></div></div></div>' : '';
+  return '<div class="shr"><div class="shh">Sleeping heart rate</div><div class="shn"><b>' + h.avg + '</b> bpm average</div>' + svg +
+    '<div class="sht"><span>' + t0 + '</span><span>' + t1 + '</span></div>' +
+    (sm.rhr != null ? '<div class="shk"><span class="shd"></span>Resting heart rate ' + sm.rhr + ' bpm</div>' : '') + bars + '</div>';
+}
+function qmins_(m) { return m < 60 ? Math.round(m) + ' min' : hm_(m); }
+function qualityRow_(name, shown, v, rg) {
+  var f = function (x) { return Math.max(0, Math.min(1, x / rg.max)); };
+  var state = v < rg.lo ? 'Below range' : v > rg.hi ? 'Above range' : 'In range';
+  var cls = state === 'In range' ? 'ok' : 'off';
+  var at = function (x) { return 'calc((100% - 20px) * ' + f(x).toFixed(3) + ')'; };
+  return '<div class="qrow"><div class="qtop"><div class="qname">' + name + ' <span class="qsep">&bull;</span> ' + shown + '</div>' +
+    '<span class="badge ' + cls + '">' + state + '</span></div><div class="track">' +
+    (v > 0 ? '<div class="fill ' + cls + '" style="width:calc(' + at(v) + ' + 20px)"></div>' : '') +
+    '<div class="range ' + cls + '" style="left:' + at(rg.lo) + ';width:calc(' + at(rg.hi) + ' - ' + at(rg.lo) + ' + 20px)"></div>' +
+    '<div class="knob" style="left:' + at(v) + '"></div></div></div>';
+}
+function pageHtml_(sm) {
+  var r = sm && sm.rating, color = accent_(r ? r.score : null);
+  var css = '' +
+    '*{box-sizing:border-box}body{margin:0;background:#0f1115;font-family:-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;color:#e8eaed}' +
+    '.wrap{max-width:440px;margin:0 auto;padding:14px 14px 24px}.mpad{height:24px}' +
+    '.card{background:#1a1d23;border:1px solid #2a2e36;border-radius:22px;padding:18px;margin-top:12px}' +
+    '.top{text-align:center;margin-top:0;padding:18px 18px 20px}' +
+    '.eyebrow{font-size:13px;color:#9aa0a6}' +
+    '.ring{width:148px;height:148px;border-radius:50%;margin:16px auto 10px;display:flex;align-items:center;justify-content:center}' +
+    '.ring .in{width:120px;height:120px;border-radius:50%;background:#1a1d23;display:flex;flex-direction:column;align-items:center;justify-content:center}' +
+    '.num{font-size:40px;font-weight:700;line-height:1}.of{font-size:13px;color:#9aa0a6;margin-top:2px}' +
+    '.pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:600}' +
+    '.line{font-size:14px;color:#bdc1c6;margin-top:8px}' +
+    '.next{font-size:13px;color:#bdc1c6;margin-top:18px}.sub{font-size:12px;color:#9aa0a6;margin-top:8px}' +
+    '.cta{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:16px;background:#f1f3f4;color:#0f1115;text-decoration:none;border-radius:999px;font-size:17px;font-weight:600;-webkit-tap-highlight-color:transparent;transition:transform .12s}' +
+    '.cta:active{transform:scale(.97)}.cta:focus-visible{outline:2px solid #fbc75a;outline-offset:3px}' +
+    '.brief{text-align:center;padding:22px 18px 18px;background:radial-gradient(120% 75% at 50% 0%,rgba(251,199,90,.17),rgba(251,199,90,0) 62%),#1a1d23}' +
+    '.sunb{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:#22262d;display:flex;align-items:center;justify-content:center}' +
+    '.bt{font-size:18px;font-weight:600}.brief .sub{margin-top:10px}' +
+    '.launch{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0f1115;opacity:0;pointer-events:none;transition:opacity .2s}' +
+    'body.go .launch{opacity:1;pointer-events:auto}' +
+    '.sky{position:relative;width:200px;height:96px;overflow:hidden;border-bottom:2px solid rgba(232,234,237,.35)}' +
+    '.orb{position:absolute;left:50%;bottom:-90px;width:84px;height:84px;margin-left:-42px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ffe39a,#fbc75a 45%,#e37400);box-shadow:0 0 50px rgba(251,199,90,.45)}' +
+    'body.go .orb{animation:rise .45s cubic-bezier(.2,.8,.2,1) forwards}' +
+    '@keyframes rise{to{bottom:6px}}' +
+    '.lt{font-size:16px;color:#e8eaed;opacity:0}body.go .lt{animation:fadein .35s .3s forwards}@keyframes fadein{to{opacity:1}}' +
+    '.h{font-size:17px;font-weight:600;color:#e8eaed;margin-bottom:14px}' +
+    '.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#2a2e36;gap:2px}' +
+    '.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:14px}' +
+    '.legend b{font-weight:600}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}' +
+    '.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
+    '.tile{border:1px solid #2a2e36;background:#22262d;border-radius:16px;padding:12px}' +
+    '.tile svg{display:block;margin-bottom:8px}.v{font-size:19px;font-weight:700}.l{font-size:12px;color:#9aa0a6;margin-top:2px}' +
+    '.rfig{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:15px;font-weight:600}' +
+    '.rfig svg{background:#22262d;border-radius:50%;padding:5px;width:40px;height:40px}' +
+    '.qrow{background:#22262d;border-radius:18px;padding:13px 14px 14px;margin-top:8px}' +
+    '.qrow:first-of-type{margin-top:0}' +
+    '.qtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}' +
+    '.qname{font-size:15px;color:#e8eaed}.qsep{color:#9aa0a6;margin:0 2px}' +
+    '.badge{flex:none;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}' +
+    '.badge.ok{background:#1f3d2a;color:#8fdc9f}.badge.off{background:#4a3a12;color:#fcd166}' +
+    '.track{position:relative;height:22px;border-radius:11px;background:#2e333b}' +
+    '.fill{position:absolute;left:0;top:0;bottom:0;border-radius:11px}' +
+    '.fill.ok{background:#7cd992}.fill.off{background:#fbc75a}' +
+    '.range{position:absolute;top:0;bottom:0;border:2px dashed rgba(255,255,255,.7);border-radius:11px}' +
+    '.range.ok{background:rgba(0,0,0,.14)}.range.off{background:rgba(0,0,0,.14)}' +
+    '.knob{position:absolute;top:1px;width:20px;height:20px;border-radius:50%;background:#f1f3f4;box-shadow:0 0 0 1.5px #1a1d23}' +
+    '.qfoot{display:flex;align-items:center;font-size:13px;color:#9aa0a6;margin-top:12px}' +
+    '.qkey{display:inline-block;width:18px;height:10px;border:1.5px dashed #7cd992;border-radius:3px;margin-right:8px}' +
+    '.welcome{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(90% 55% at 50% 40%,rgba(251,199,90,.15),rgba(251,199,90,0) 70%),#0f1115;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1)}' +
+    'body.in .welcome{opacity:0;transform:translateY(-5%);pointer-events:none}' +
+    '.wsun{width:76px;height:76px;border-radius:50%;background:#1a1d23;border:1px solid #2a2e36;display:flex;align-items:center;justify-content:center;margin-bottom:24px}' +
+    '.wh{font-size:32px;font-weight:700;letter-spacing:-.01em;line-height:1.15}' +
+    '.wd{font-size:15px;color:#9aa0a6;margin-top:10px}' +
+    '.wslot{width:240px;height:56px;margin-top:40px;display:flex;justify-content:center}' +
+    '.wtap.wfake{margin:0;width:100%;height:56px;padding:0;display:flex;align-items:center;justify-content:center;pointer-events:none}' +
+    '.wm{font-size:13px;color:#7d8590;margin-top:14px}' +
+    '.wtap{margin-top:36px;padding:14px 30px;border:0;border-radius:999px;background:#f1f3f4;color:#0f1115;font:inherit;font-size:16px;font-weight:600;cursor:pointer;animation:breathe 2.4s ease-in-out infinite}' +
+    '.wtap:focus-visible{outline:2px solid #fbc75a;outline-offset:3px}' +
+    '@keyframes breathe{50%{box-shadow:0 0 0 12px rgba(241,243,244,.07)}}' +
+    'body.w:not(.in){overflow:hidden}' +
+    'body.w .wrap{opacity:0;transform:translateY(48px);transition:opacity .55s .12s,transform .75s .12s cubic-bezier(.2,.8,.2,1)}' +
+    'body.w.in .wrap{opacity:1;transform:none}' +
+    '.mcard{position:fixed;top:50%;left:50%;z-index:9;transform:translateX(-50%);transition:opacity .4s}' +
+    '.mart{position:relative;width:240px;height:56px;border-radius:999px;overflow:hidden}' +
+    '.mart iframe{position:absolute;left:0;top:-92px;display:block;border:0;width:240px;height:240px;opacity:.012}' +
+    'body.in .mcard:not(.done){opacity:0}' +
+    'body.in .mcard{pointer-events:none}.mcard.done{position:absolute;left:0;top:0;transform:none;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}' +
+    '@media (prefers-reduced-motion:reduce){.welcome,.mcard,body.w .wrap{transition:none!important}.wtap{animation:none}}' +
+    '.parts{margin-top:14px;border-top:1px solid #2a2e36}.pr{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #2a2e36;font-size:14px;color:#9aa0a6}.pr b{color:#e8eaed;font-size:15px}' +
+    '.line.rs{font-size:12.5px;color:#9aa0a6;margin-top:12px}' +
+    '.shr{margin-top:16px;padding-top:14px;border-top:1px solid #2a2e36}.shh{font-size:13px;font-weight:600;color:#9aa0a6}.shn{font-size:14px;color:#9aa0a6;margin-top:4px}.shn b{font-size:28px;color:#e8eaed;margin-right:4px}' +
+    '.shc{display:block;width:100%;height:auto;margin-top:10px;overflow:visible}.shc text{font-size:10px;fill:#9aa0a6}' +
+    '.sht{display:flex;justify-content:space-between;font-size:11px;color:#7d8590;margin:2px 34px 0 0}' +
+    '.shk{font-size:12px;color:#9aa0a6;margin-top:10px;display:flex;align-items:center}.shd{display:inline-block;width:16px;border-top:2px dotted #b39ddb;margin-right:8px}' +
+    '.shb{margin-top:12px}.sbl{font-size:13px;color:#c9cdd2;margin-top:8px}.sbt{height:10px;border-radius:999px;background:#2a2e36;overflow:hidden;margin-top:6px}.sbt div{height:100%;border-radius:999px}' +
+    '.hd{float:right;font-size:13px;font-weight:500;color:#9aa0a6;margin-top:3px}.hs{font-size:12.5px;color:#9aa0a6;margin:-8px 0 14px}.tile .v small{font-size:12px;font-weight:500;color:#9aa0a6;margin-left:2px}' +
+    '.note{font-size:11px;color:#9aa0a6;text-align:center;margin:16px 8px 0;line-height:1.5}';
+
+  var top = '<div class="eyebrow">&#9790;&nbsp; Sleep report for ' + dateLabel_(sm) + '</div>';
+  var rd = sm && sm.readiness, rsw = recentSleepWord_(sm), rs = readinessShown_(rd, rsw);
+  if (rd) {
+    var rc = readinessColor_(rs.score);
+    top += '<div class="ring" style="background:conic-gradient(' + rc + ' ' + (rs.score * 3.6).toFixed(0) + 'deg,#2a2e36 0)">' +
+             '<div class="in"><div class="num">' + rs.score + '</div><div class="of">readiness</div></div></div>' +
+           '<span class="pill" style="background:' + readinessTint_(rs.score) + ';color:' + rc + '">' + rs.word + '</span>' +
+           readinessFigure_(rs.score) +
+           '<div class="parts">' +
+             '<div class="pr"><span>Heart rate variability</span><b>' + esc_(rd.hrvWord || '') + '</b></div>' +
+             (rsw ? '<div class="pr"><span>Recent sleep</span><b>' + rsw + '</b></div>' : '') +
+             '<div class="pr"><span>Resting heart rate</span><b>' + esc_(rd.rhrWord || '') + '</b></div></div>' +
+           (rsw === 'Poor' ? '<div class="line rs">Your sleep before last night was short, so readiness is pulled down a lot, the way Fitbit does it.</div>' : '');
+  } else {
+    top += '<div class="line" style="margin-top:12px">' + (sm ? 'Readiness isn\'t ready yet. It needs your heart rate variability and resting heart rate from the last few weeks.' : 'No sleep found yet.') + '</div>';
+  }
+
+  var wel = welcome_(WELCOME_MUSIC, 'Your sleep report for ' + dateLabel_(sm) + ' is ready');
+  var html = '<!DOCTYPE html><html><head><base target="_top"><style>' + css + '</style></head><body' + (wel ? ' class="w"' : '') + '>' + wel + '<div class="wrap">' +
+    '<div class="card top">' + top + '</div>';
+
+  if (sm) {
+    var total = 0, order = ['DEEP', 'REM', 'LIGHT', 'AWAKE'];
+    order.forEach(function (t) { if (sm.stages && sm.stages[t] != null) total += sm.stages[t]; });
+    if (total > 0) {
+      var bar = '', legend = '';
+      order.forEach(function (t) {
+        var m = sm.stages[t]; if (m == null) return;
+        bar += '<div style="width:' + (m / total * 100).toFixed(1) + '%;background:' + STAGE_COLORS[t] + '"></div>';
+        legend += '<div><span class="dot" style="background:' + STAGE_COLORS[t] + '"></span>' + STAGE_NAMES[t] + ' <b>' + hm_(m) + '</b></div>';
+      });
+      html += '<div class="card"><div class="h">Sleep stages</div><div class="bar">' + bar + '</div><div class="legend">' + legend + '</div></div>';
+    } else if (sm.processing) {
+      html += '<div class="card"><div class="h">Sleep stages</div><div class="line" style="margin:0">Still processing. Check back in a little while.</div></div>';
+    }
+
+    var tiles = [];
+    tiles.push(['moon', 'Went to bed', Utilities.formatDate(new Date(sm.start), TZ, 'h:mm a')]);
+    tiles.push(['sun', 'Out of bed', Utilities.formatDate(new Date(sm.end), TZ, 'h:mm a')]);
+    if (sm.asleep != null) tiles.push(['clock', 'Time asleep', hm_(sm.asleep)]);
+    if (sm.inBed != null) tiles.push(['bed', 'In bed', hm_(sm.inBed)]);
+    if (sm.awake != null) tiles.push(['eye', 'Awake', hm_(sm.awake)]);
+    if (sm.efficiency != null) tiles.push(['gauge', 'Efficiency', sm.efficiency + '%']);
+    if (sm.rhr != null) tiles.push(['heart', 'Resting heart rate', sm.rhr + ' bpm']);
+    if (sm.hrv != null) tiles.push(['wave', 'HRV', sm.hrv + ' ms']);
+    html += '<div class="card"><div class="h">Last night &middot; ' + dateLabel_(sm) + '</div><div class="grid">' +
+      tiles.map(tile_).join('') + '</div>' + shrBlock_(sm) + '</div>';
+
+    var q = sm.quality;
+    if (q) {
+      var rows = '';
+      if (q.toSound != null) rows += qualityRow_('Time to sound sleep', qmins_(q.toSound), q.toSound, QUALITY_RANGES.toSound);
+      rows += qualityRow_('Interruptions', qmins_(q.interruptions), q.interruptions, QUALITY_RANGES.interruptions);
+      rows += qualityRow_('Full awakenings', q.awakenings + (q.awakenings === 1 ? ' moment' : ' moments'), q.awakenings, QUALITY_RANGES.awakenings);
+      html += '<div class="card"><div class="h">Sleep quality &middot; ' + dateLabel_(sm) + '</div>' + rows +
+        '<div class="qfoot"><span class="qkey"></span>Typical range</div></div>';
+    }
+
+    var a = sm.activity;
+    if (a) {
+      var at = [];
+      if (a.steps != null) at.push(['steps', 'Steps walked', a.steps.toLocaleString('en-US') + ' <small>steps</small>']);
+      if (a.km != null) at.push(['pin', 'Distance', a.km + ' <small>km</small>']);
+      if (a.kcal != null) at.push(['flame', 'Calories burned', a.kcal.toLocaleString('en-US') + ' <small>kcal</small>']);
+      if (a.azm != null) at.push(['zone', 'Active zone minutes', a.azm + ' <small>min</small>']);
+      html += '<div class="card act"><div class="h">Yesterday\'s activity <span class="hd">' + esc_(a.day) + '</span></div>' +
+        '<div class="hs">Your steps and movement for the whole day, from your Fitbit.</div><div class="grid">' + at.map(tile_).join('') + '</div></div>';
+    }
+  }
+
+  // The brief's name follows the Kuala Lumpur time when the page is opened: morning, afternoon or evening.
+  var bh = Number(Utilities.formatDate(new Date(), TZ, 'H'));
+  html += briefCard_(APP_LINK, 'Your ' + (bh < 12 ? 'morning' : bh < 18 ? 'afternoon' : 'evening') + ' brief is ready', 'Open Claude Duet', '', 'Opening Claude Duet');
+
+  html += '<div class="note">This sleep report is built from your Fitbit data.</div></div>' + musicCard_(WELCOME_MUSIC) + '<div class="mpad"></div></body></html>';
+  return html;
+}
+function hm_(mins) { var h = Math.floor(mins / 60), m = Math.round(mins % 60); return h ? h + 'h ' + m + 'm' : m + 'm'; }
+function esc_(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function readinessColor_(score) {
+  return score == null ? '#5f6368' : score >= 65 ? '#188038' : score >= 30 ? '#e37400' : '#c5221f';
+}
+function readinessFigure_(score) {
+  var c = readinessColor_(score);
+  var p = score >= 65 ? [
+      '<circle cx="7.5" cy="5" r="1.9"/>',
+      '<path d="M7.5 7.5v7M7.5 14.5L5 21M7.5 14.5L10 21M7.5 9.5l-3 3.5"/>',
+      '<path d="M7.5 9.5l5.5 1.2 2-5.2"/>',
+      '<path d="M13 5.5h5.5"/>',
+      '<rect x="12" y="3.1" width="1.9" height="4.8" rx=".6" fill="' + c + '"/>',
+      '<rect x="17.6" y="3.1" width="1.9" height="4.8" rx=".6" fill="' + c + '"/>'
+    ] : score >= 30 ? [
+      '<circle cx="13" cy="4" r="1.9"/>',
+      '<path d="M13 6.5l-1.5 7M12.7 8.5L16 11M12.5 8.5L9 10.5"/>',
+      '<path d="M11.5 13.5l3 7M11.5 13.5l-2 3.5-2 3.5"/>'
+    ] : [
+      '<circle cx="7" cy="12.2" r="1.9"/>',
+      '<path d="M9.4 13.2H19M3 10v10M3 15.6h18v4.4"/>',
+      '<path d="M12 3.5h3.5L12 7h3.5M17.5 7.5h2.5l-2.5 2.5H20"/>'
+    ];
+  var words = score >= 65 ? 'Good day to train' : score >= 30 ? 'Go easy today' : 'Rest day';
+  return '<div class="rfig"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="' + c +
+    '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + p.join('') + '</svg>' +
+    '<span style="color:' + c + '">' + words + '</span></div>';
+}
+function readinessTint_(score) {
+  return score == null ? '#f1f3f4' : score >= 65 ? '#e6f4ea' : score >= 30 ? '#fef7e0' : '#fce8e6';
+}
+
+var Utilities={formatDate:function(d,tz,p){
+  var o={timeZone:TZ};
+  if(p==='H'){return new Intl.DateTimeFormat('en-GB',Object.assign({hour:'numeric',hourCycle:'h23'},o)).format(d);}
+  if(p==='h:mm a'){return new Intl.DateTimeFormat('en-US',Object.assign({hour:'numeric',minute:'2-digit',hour12:true},o)).format(d);}
+  var f=new Intl.DateTimeFormat('en-GB',Object.assign({weekday:'short',day:'numeric',month:'short'},o)).formatToParts(d),g={};
+  f.forEach(function(x){g[x.type]=x.value;});return g.weekday+' '+g.day+' '+g.month;}};
+function decode_(h){try{var m=/d=([^&]+)/.exec(h);if(!m)return null;var b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+  var bin=atob(b),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(u));}catch(e){return null;}}
+var html=pageHtml_(decode_(location.hash));
+document.open();document.write(html);document.close();
+document.title='Your sleep report';
+</script></body></html>

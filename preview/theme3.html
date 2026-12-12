@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1a1915">
+<title>Your sleep report</title>
+<style>
+:root{
+  --ink:#1a1915;        /* page */
+  --ink-2:#221f1a;      /* raised paper, used once */
+  --paper:#f2eadb;      /* main text */
+  --paper-2:#b9b0a0;    /* secondary text */
+  --paper-3:#857d70;    /* quiet text, scale numbers */
+  --rule:rgba(242,234,219,.13);
+  --rule-2:rgba(242,234,219,.26);
+  --coral:#D97757;
+  --amber:#E8A87C;
+  --clay:#9c4a30;
+  --serif:"New York", ui-serif, Georgia, "Times New Roman", serif;
+  --sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pad:24px;
+}
+*{box-sizing:border-box}
+html{background:var(--ink);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--paper);font:400 16px/1.5 var(--sans);
+  -webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums tabular-nums}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
+svg{display:block}
+
+/* corner tag */
+.tag{position:fixed;z-index:20;top:calc(env(safe-area-inset-top) + 8px);right:10px;
+  font:500 10.5px/1 var(--sans);letter-spacing:.01em;color:rgba(242,234,219,.62);
+  padding:6px 9px;border-radius:999px;border:1px solid var(--rule);
+  background:rgba(26,25,21,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
+
+.col{max-width:430px;margin:0 auto;padding-left:calc(var(--pad) + env(safe-area-inset-left));padding-right:calc(var(--pad) + env(safe-area-inset-right))}
+
+/* ---------- welcome ---------- */
+.welcome{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;
+  padding-top:calc(env(safe-area-inset-top) + 56px);padding-bottom:calc(env(safe-area-inset-bottom) + 64px)}
+.wart{width:100%;max-width:345px;height:auto;margin:0 0 auto;overflow:visible}
+.wart .ln{fill:none;stroke:var(--paper);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;opacity:.78}
+.wart .q{opacity:.32}
+.wart .sun{fill:rgba(232,168,124,.07);stroke:var(--amber);stroke-width:1.2}
+.wart .ray{stroke:var(--amber);stroke-width:1.1;stroke-linecap:round}
+.wart .core{fill:var(--coral)}
+.wh{font:400 42px/1.06 var(--serif);letter-spacing:-.02em;margin:40px 0 14px}
+.wsub{font:400 19px/1.4 var(--serif);color:var(--paper-2);margin:0 0 36px;max-width:22ch;font-style:italic}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+  font:600 17px/1 var(--sans);letter-spacing:-.005em;border-radius:999px;
+  transition:transform .15s ease,opacity .15s ease;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.97)}
+.btn-main{width:240px;height:56px;background:var(--paper);color:var(--ink)}
+.btn-coral{height:52px;padding:0 26px;background:var(--coral);color:#1a1915}
+
+/* one orchestrated entrance, welcome only */
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.e-sun{animation:rise 1.8s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box}
+.e-bed{animation:fade 1.2s ease-out .15s both}
+.e-1{animation:rise 1s cubic-bezier(.2,.7,.2,1) .45s both}
+.e-2{animation:rise 1s cubic-bezier(.2,.7,.2,1) .6s both}
+.e-3{animation:rise 1s cubic-bezier(.2,.7,.2,1) .78s both}
+
+/* ---------- report ---------- */
+.report{padding-top:calc(env(safe-area-inset-top) + 44px);padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.mast{border-top:1px solid var(--rule-2);padding-top:14px}
+.mast h1{font:400 30px/1.12 var(--serif);letter-spacing:-.015em;margin:0;text-wrap:balance}
+
+section{padding:44px 0 0}
+section + section{margin-top:44px;border-top:1px solid var(--rule)}
+h2{font:400 24px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 6px}
+.dek{font:400 15px/1.5 var(--sans);color:var(--paper-2);margin:0 0 22px;max-width:34ch}
+.lab{font:400 14px/1.35 var(--sans);color:var(--paper-2)}
+.u{font:400 14px/1 var(--sans);color:var(--paper-2);letter-spacing:0;margin-left:3px}
+
+/* readiness */
+.ready{padding-top:28px}
+.dial{position:relative;width:260px;margin:0 auto}
+.dial svg{width:260px;height:250px}
+.dial .mn{stroke:rgba(242,234,219,.2);stroke-width:1}
+.dial .mj{stroke:rgba(242,234,219,.42);stroke-width:1.2}
+.dial .on{stroke:var(--coral);stroke-width:2;stroke-linecap:round}
+.dial .arc{fill:none;stroke:rgba(242,234,219,.1);stroke-width:1}
+.dial .arcon{fill:none;stroke:var(--coral);stroke-width:2;stroke-linecap:round}
+.dial .tip{fill:var(--ink);stroke:var(--coral);stroke-width:1.6}
+.dial .end{font:400 11px var(--sans);fill:var(--paper-3)}
+.score{position:absolute;left:0;right:0;top:56px;text-align:center}
+.score b{display:block;font:400 116px/1 var(--serif);letter-spacing:-.04em;font-weight:400}
+.score span{display:block;font:italic 400 15px/1 var(--serif);color:var(--paper-3);margin-top:6px}
+.word{position:absolute;left:0;right:0;top:208px;text-align:center;font:italic 400 24px/1 var(--serif);color:var(--coral)}
+
+.advice{display:flex;align-items:center;gap:18px;margin:26px 0 8px;padding:18px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.advice svg{flex:none;width:68px;height:68px}
+.advice .ln{fill:none;stroke:var(--paper);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.advice .am{fill:none;stroke:var(--amber);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.advice p{margin:0;font:400 34px/1 var(--serif);letter-spacing:-.02em}
+
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.rows .nm{font:400 15px/1.3 var(--sans)}
+.rows .st{display:flex;align-items:center;gap:10px;font:italic 400 18px/1 var(--serif)}
+.pips{display:flex;gap:3px}
+.pips i{width:12px;height:2px;border-radius:1px;background:rgba(242,234,219,.16)}
+.good{color:var(--paper)} .good .pips i{background:var(--paper)}
+.fair{color:var(--amber)} .fair .pips i:nth-child(-n+2){background:var(--amber)}
+.poor{color:var(--coral)} .poor .pips i:first-child{background:var(--coral)}
+.note{font:italic 400 17px/1.55 var(--serif);color:var(--paper-2);margin:20px 0 0;max-width:32ch}
+
+/* stages */
+.strip{display:flex;gap:3px;height:10px;margin:4px 0 26px}
+.strip i{display:block;height:100%;border-radius:1px}
+.stages{list-style:none;margin:0;padding:0}
+.stages li{padding:0 0 18px}
+.stages .top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.stages .nm{display:flex;align-items:center;gap:9px;font:400 15px/1 var(--sans)}
+.stages .sw{width:8px;height:8px;border-radius:50%}
+.stages .v{font:400 24px/1 var(--serif);letter-spacing:-.01em}
+.stages .v small{font:400 14px var(--sans);color:var(--paper-2);margin:0 4px 0 2px}
+.bar{height:4px;background:rgba(242,234,219,.07);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px}
+.c-deep{background:var(--clay)} .c-rem{background:var(--coral)} .c-light{background:var(--amber)}
+.c-awake{background:transparent;box-shadow:inset 0 0 0 1px var(--paper)}
+.bar .c-awake{background:var(--paper);opacity:.75;box-shadow:none}
+
+/* last night */
+.span{margin:6px 0 30px}
+.span svg{width:100%;height:auto;overflow:visible}
+.span .ln{fill:none;stroke:var(--rule-2);stroke-width:1}
+.span .arcl{fill:none;stroke:var(--amber);stroke-width:1.2;stroke-linecap:round}
+.span .dot{fill:var(--ink);stroke:var(--amber);stroke-width:1.2}
+.span .dotc{fill:var(--coral)}
+.ends{display:flex;justify-content:space-between;margin-top:10px}
+.ends div:last-child{text-align:right}
+.ends b{display:block;font:400 26px/1.1 var(--serif);letter-spacing:-.01em;margin-top:4px}
+.ends b small{font:400 14px var(--sans);color:var(--paper-2);margin-left:4px}
+.lead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:24px 0 22px;border-top:1px solid var(--rule)}
+.big{font:400 64px/.95 var(--serif);letter-spacing:-.035em}
+.big small{font:400 15px var(--sans);color:var(--paper-2);letter-spacing:0;margin:0 6px 0 2px}
+.lead .side{text-align:right}
+.lead .side .num{font:400 38px/1 var(--serif);letter-spacing:-.02em;color:var(--amber)}
+.lead .lab{margin-top:8px}
+.facts{display:grid;grid-template-columns:1fr 1fr;margin:0}
+.facts div{padding:16px 0;border-top:1px solid var(--rule)}
+.facts div:nth-child(odd){padding-right:14px}
+.facts div:nth-child(even){padding-left:16px;border-left:1px solid var(--rule)}
+.facts dt{font:400 14px/1.3 var(--sans);color:var(--paper-2)}
+.facts dd{margin:6px 0 0;font:400 28px/1 var(--serif);letter-spacing:-.015em}
+
+/* quality */
+.q{padding:18px 0 20px;border-bottom:1px solid var(--rule)}
+.q:first-of-type{border-top:1px solid var(--rule)}
+.q .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.q .nm{font:400 15px/1.3 var(--sans)}
+.q .v{font:400 26px/1 var(--serif);letter-spacing:-.01em;white-space:nowrap}
+.q .v small{font:400 14px var(--sans);color:var(--paper-2);margin-left:4px}
+.state{display:flex;align-items:center;gap:7px;margin-top:6px;font:italic 400 15px/1 var(--serif)}
+.state.in{color:var(--paper-2)}
+.state.out{color:var(--coral)}
+.state i{width:7px;height:7px;border-radius:50%}
+.state.in i{background:var(--amber)}
+.state.out i{border:1.4px solid var(--coral)}
+.scale{position:relative;height:18px;margin:16px 0 4px}
+.scale .track{position:absolute;left:0;right:0;top:8px;height:1px;background:var(--rule-2)}
+.scale .band{position:absolute;top:5px;height:7px;border-radius:4px;background:rgba(232,168,124,.28);box-shadow:inset 0 0 0 1px rgba(232,168,124,.45)}
+.scale .mk{position:absolute;top:2px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%}
+.scale .mk.in{background:var(--amber);box-shadow:0 0 0 3px var(--ink)}
+.scale .mk.out{background:var(--ink);border:1.6px solid var(--coral);box-shadow:0 0 0 3px var(--ink)}
+.scale-n{display:flex;justify-content:space-between;font:400 11px/1 var(--sans);color:var(--paper-3)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font:400 12.5px/1 var(--sans);color:var(--paper-2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend .k-band{width:18px;height:7px;border-radius:4px;background:rgba(232,168,124,.28);box-shadow:inset 0 0 0 1px rgba(232,168,124,.45)}
+.legend .k-in{width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.legend .k-out{width:8px;height:8px;border-radius:50%;border:1.4px solid var(--coral)}
+
+/* activity */
+.steps{padding:4px 0 22px}
+.steps .big{font-size:76px}
+.steps .lab{margin-top:10px}
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--rule)}
+.trio div{padding:16px 10px 0 0}
+.trio div + div{padding-left:12px;border-left:1px solid var(--rule)}
+.trio b{display:block;font:400 25px/1 var(--serif);letter-spacing:-.015em;white-space:nowrap}
+.trio b small{font:400 13px var(--sans);color:var(--paper-2);margin-left:3px}
+.trio .lab{margin-top:8px;font-size:13px}
+
+/* brief */
+.brief{margin-top:52px;padding:22px 24px 30px;text-align:center;
+  border:1px solid var(--rule-2);border-radius:172px 172px 18px 18px;background:var(--ink-2)}
+.brief svg{width:100%;max-width:260px;height:auto;margin:0 auto}
+.brief .ln{fill:none;stroke:var(--paper);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.brief .sun{fill:rgba(232,168,124,.08);stroke:var(--amber);stroke-width:1.2}
+.brief .ray{stroke:var(--amber);stroke-width:1.1;stroke-linecap:round}
+.brief .core{fill:var(--coral)}
+.brief h3{font:400 26px/1.15 var(--serif);letter-spacing:-.015em;margin:4px auto 22px;max-width:12ch;text-wrap:balance}
+
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);font:400 13px/1.45 var(--sans);color:var(--paper-3)}
+
+@media (max-width:360px){
+  :root{--pad:18px}
+  .wh{font-size:38px}
+  .big{font-size:54px}
+  .steps .big{font-size:64px}
+  .trio b{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="tag" aria-hidden="true">Theme 3 · Warm editorial</div>
+
+<!-- ============ Welcome ============ -->
+<header class="welcome col">
+  <svg class="wart" viewBox="0 0 345 260" aria-hidden="true">
+    <g class="e-sun"><g transform="translate(0 8)">
+      <circle class="sun" cx="248" cy="74" r="30"/>
+      <circle class="core" cx="248" cy="74" r="3"/>
+      <g class="ray">
+        <line x1="248" y1="30" x2="248" y2="20"/><line x1="248" y1="118" x2="248" y2="128"/>
+        <line x1="204" y1="74" x2="194" y2="74"/><line x1="292" y1="74" x2="302" y2="74"/>
+        <line x1="216.9" y1="42.9" x2="209.8" y2="35.8"/><line x1="279.1" y1="42.9" x2="286.2" y2="35.8"/>
+        <line x1="216.9" y1="105.1" x2="209.8" y2="112.2"/><line x1="279.1" y1="105.1" x2="286.2" y2="112.2"/>
+      </g>
+    </g></g>
+    <g class="e-bed">
+      <!-- window frame, quiet -->
+      <path class="ln q" d="M170 22h156v140H170z"/>
+      <path class="ln q" d="M164 166h168"/>
+      <!-- bed: headboard, mattress, pillow, thrown-back duvet -->
+      <path class="ln" d="M18 236V150a10 10 0 0 1 10-10h4a10 10 0 0 1 10 10v58"/>
+      <path class="ln" d="M42 208h260a8 8 0 0 1 8 8v20"/>
+      <path class="ln" d="M18 222h292"/>
+      <path class="ln" d="M52 206c-4-12 2-24 14-24h34c12 0 16 12 10 24"/>
+      <path class="ln" d="M150 208c4-18 18-30 38-30 14 0 22 8 36 8s26-6 44-2c14 3 26 10 34 24"/>
+      <path class="ln" d="M188 178c-6 8-8 18-4 30"/>
+      <path class="ln q" d="M232 186c0 8 2 15 6 22"/>
+      <path class="ln" d="M24 236v8M304 236v8"/>
+      <path class="ln q" d="M0 244h345"/>
+    </g>
+  </svg>
+  <h1 class="wh e-1">Good afternoon,<br>Ray</h1>
+  <p class="wsub e-2">Your sleep report for Tue 1 Dec is ready</p>
+  <div class="e-3"><a class="btn btn-main" href="#report">Open my report</a></div>
+</header>
+
+<!-- ============ Report ============ -->
+<main id="report" class="report col">
+  <div class="mast"><h1>Sleep report for Tue 1 Dec</h1></div>
+
+  <!-- 1. Readiness -->
+  <section class="ready" aria-labelledby="h-ready">
+    <h2 id="h-ready" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Readiness</h2>
+    <div class="dial" role="img" aria-label="Readiness 14 out of 100, Low">
+      <svg viewBox="0 0 260 250" aria-hidden="true">
+        <line class="on" x1="46.6" y1="213.4" x2="56.5" y2="203.5"/><line class="on" x1="39.1" y1="205.2" x2="46.0" y2="199.5"/><line class="on" x1="32.4" y1="196.3" x2="39.8" y2="191.3"/><line class="on" x1="26.6" y1="186.8" x2="34.5" y2="182.5"/><line class="on" x1="21.7" y1="176.9" x2="30.0" y2="173.3"/><line class="on" x1="17.8" y1="166.5" x2="31.1" y2="162.1"/><line class="mn" x1="14.8" y1="155.7" x2="23.6" y2="153.8"/><line class="mn" x1="12.9" y1="144.8" x2="21.9" y2="143.7"/><line class="mn" x1="12.1" y1="133.7" x2="21.1" y2="133.4"/><line class="mn" x1="12.2" y1="122.6" x2="21.2" y2="123.2"/><line class="mj" x1="13.5" y1="111.5" x2="27.3" y2="113.7"/><line class="mn" x1="15.7" y1="100.7" x2="24.4" y2="102.9"/><line class="mn" x1="19.0" y1="90.0" x2="27.4" y2="93.1"/><line class="mn" x1="23.2" y1="79.8" x2="31.4" y2="83.6"/><line class="mn" x1="28.4" y1="69.9" x2="36.2" y2="74.5"/><line class="mj" x1="34.5" y1="60.6" x2="45.9" y2="68.9"/><line class="mn" x1="41.5" y1="52.0" x2="48.2" y2="57.9"/><line class="mn" x1="49.2" y1="44.0" x2="55.4" y2="50.5"/><line class="mn" x1="57.7" y1="36.8" x2="63.2" y2="43.9"/><line class="mn" x1="66.8" y1="30.4" x2="71.6" y2="38.0"/><line class="mj" x1="76.4" y1="24.9" x2="82.8" y2="37.3"/><line class="mn" x1="86.6" y1="20.3" x2="89.9" y2="28.7"/><line class="mn" x1="97.1" y1="16.7" x2="99.6" y2="25.3"/><line class="mn" x1="107.9" y1="14.1" x2="109.6" y2="22.9"/><line class="mn" x1="118.9" y1="12.5" x2="119.7" y2="21.5"/><line class="mj" x1="130.0" y1="12.0" x2="130.0" y2="26.0"/><line class="mn" x1="141.1" y1="12.5" x2="140.3" y2="21.5"/><line class="mn" x1="152.1" y1="14.1" x2="150.4" y2="22.9"/><line class="mn" x1="162.9" y1="16.7" x2="160.4" y2="25.3"/><line class="mn" x1="173.4" y1="20.3" x2="170.1" y2="28.7"/><line class="mj" x1="183.6" y1="24.9" x2="177.2" y2="37.3"/><line class="mn" x1="193.2" y1="30.4" x2="188.4" y2="38.0"/><line class="mn" x1="202.3" y1="36.8" x2="196.8" y2="43.9"/><line class="mn" x1="210.8" y1="44.0" x2="204.6" y2="50.5"/><line class="mn" x1="218.5" y1="52.0" x2="211.8" y2="57.9"/><line class="mj" x1="225.5" y1="60.6" x2="214.1" y2="68.9"/><line class="mn" x1="231.6" y1="69.9" x2="223.8" y2="74.5"/><line class="mn" x1="236.8" y1="79.8" x2="228.6" y2="83.6"/><line class="mn" x1="241.0" y1="90.0" x2="232.6" y2="93.1"/><line class="mn" x1="244.3" y1="100.7" x2="235.6" y2="102.9"/><line class="mj" x1="246.5" y1="111.5" x2="232.7" y2="113.7"/><line class="mn" x1="247.8" y1="122.6" x2="238.8" y2="123.2"/><line class="mn" x1="247.9" y1="133.7" x2="238.9" y2="133.4"/><line class="mn" x1="247.1" y1="144.8" x2="238.1" y2="143.7"/><line class="mn" x1="245.2" y1="155.7" x2="236.4" y2="153.8"/><line class="mj" x1="242.2" y1="166.5" x2="228.9" y2="162.1"/><line class="mn" x1="238.3" y1="176.9" x2="230.0" y2="173.3"/><line class="mn" x1="233.4" y1="186.8" x2="225.5" y2="182.5"/><line class="mn" x1="227.6" y1="196.3" x2="220.2" y2="191.3"/><line class="mn" x1="220.9" y1="205.2" x2="214.0" y2="199.5"/><line class="mj" x1="213.4" y1="213.4" x2="203.5" y2="203.5"/><path class="arc" d="M62.1 197.9 A96 96 0 1 1 197.9 197.9"/><path class="arcon" d="M62.1 197.9 A96 96 0 0 1 38.7 159.7"/><circle class="tip" cx="38.7" cy="159.7" r="3.5"/>
+        <text class="end" x="44" y="236" text-anchor="middle">0</text>
+        <text class="end" x="216" y="236" text-anchor="middle">100</text>
+      </svg>
+      <div class="score" aria-hidden="true"><b>14</b><span>readiness</span></div>
+      <div class="word" aria-hidden="true">Low</div>
+    </div>
+
+    <div class="advice">
+      <svg viewBox="0 0 68 68" aria-hidden="true">
+        <!-- crescent moon resting on a pillow -->
+        <path class="am" d="M40 10a15 15 0 1 0 15 21 12 12 0 1 1-15-21z"/>
+        <path class="am" d="M55 9v5M52.5 11.5h5"/>
+        <path class="am" d="M14 13v3M12.5 14.5h3"/>
+        <path class="ln" d="M8 56c-3-6 0-12 7-13 6-6 16-6 21 0 4-3 11-3 15 1 7 0 11 6 9 12z"/>
+        <path class="ln" d="M14 50c4-2 9-2 13 0M38 50c3-1.5 7-1.5 10 0"/>
+      </svg>
+      <p>Rest day</p>
+    </div>
+
+    <ul class="rows">
+      <li class="fair"><span class="nm">Heart rate variability</span><span class="st"><span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>Fair</span></li>
+      <li class="poor"><span class="nm">Recent sleep</span><span class="st"><span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>Poor</span></li>
+      <li class="good"><span class="nm">Resting heart rate</span><span class="st"><span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>Good</span></li>
+    </ul>
+    <p class="note">Your sleep before last night was short, so readiness is pulled down a lot, the way Fitbit does it.</p>
+  </section>
+
+  <!-- 2. Sleep stages  (total 330 min; bars scaled to the longest stage, Light 175 min) -->
+  <section aria-labelledby="h-stages">
+    <h2 id="h-stages">Sleep stages</h2>
+    <div class="strip" aria-hidden="true">
+      <i class="c-deep" style="flex:57"></i><i class="c-rem" style="flex:86"></i><i class="c-light" style="flex:175"></i><i class="c-awake" style="flex:12;min-width:6px"></i>
+    </div>
+    <ul class="stages">
+      <li><div class="top"><span class="nm"><i class="sw c-deep"></i>Deep</span><span class="v">54<small>m</small></span></div><div class="bar"><i class="c-deep" style="width:32.6%"></i></div></li>
+      <li><div class="top"><span class="nm"><i class="sw c-rem"></i>REM</span><span class="v">1<small>h</small>31<small>m</small></span></div><div class="bar"><i class="c-rem" style="width:49.1%"></i></div></li>
+      <li><div class="top"><span class="nm"><i class="sw c-light"></i>Light</span><span class="v">2<small>h</small>57<small>m</small></span></div><div class="bar"><i class="c-light" style="width:100%"></i></div></li>
+      <li><div class="top"><span class="nm"><i class="sw c-awake"></i>Awake</span><span class="v">13<small>m</small></span></div><div class="bar"><i class="c-awake" style="width:6.9%"></i></div></li>
+    </ul>
+  </section>
+
+  <!-- 3. Last night -->
+  <section aria-labelledby="h-night">
+    <h2 id="h-night">Last night · Tue 1 Dec</h2>
+    <div class="span">
+      <svg viewBox="0 0 345 46" aria-hidden="true">
+        <path class="ln" d="M0 40h345"/>
+        <path class="arcl" d="M6 40C60 4 285 4 339 40"/>
+        <circle class="dot" cx="6" cy="40" r="4.5"/>
+        <circle class="dotc" cx="339" cy="40" r="4.5"/>
+      </svg>
+      <div class="ends">
+        <div><span class="lab">Went to bed</span><b>7:10<small>AM</small></b></div>
+        <div><span class="lab">Out of bed</span><b>12:45<small>PM</small></b></div>
+      </div>
+    </div>
+    <div class="lead">
+      <div><div class="big">5<small>h</small>22<small>m</small></div><div class="lab">Time asleep</div></div>
+      <div class="side"><div class="num">96%</div><div class="lab">Efficiency</div></div>
+    </div>
+    <dl class="facts">
+      <div><dt>In bed</dt><dd>5<span class="u">h</span> 35<span class="u">m</span></dd></div>
+      <div><dt>Awake</dt><dd>13<span class="u">m</span></dd></div>
+      <div><dt>Resting heart rate</dt><dd>63<span class="u">bpm</span></dd></div>
+      <div><dt>HRV</dt><dd>46<span class="u">ms</span></dd></div>
+    </dl>
+  </section>
+
+  <!-- 4. Sleep quality -->
+  <section aria-labelledby="h-quality">
+    <h2 id="h-quality">Sleep quality · Tue 1 Dec</h2>
+    <p class="dek">Where last night sits against the typical range.</p>
+
+    <div class="q">
+      <div class="top"><span class="nm">Time to sound sleep</span><span class="v">18<small>min</small></span></div>
+      <div class="state in"><i></i>In range</div>
+      <div class="scale" aria-hidden="true"><div class="track"></div><div class="band" style="left:0;width:25%"></div><div class="mk in" style="left:16.7%"></div></div>
+      <div class="scale-n" aria-hidden="true"><span>0</span><span>120 min</span></div>
+    </div>
+    <div class="q">
+      <div class="top"><span class="nm">Interruptions</span><span class="v">0<small>min</small></span></div>
+      <div class="state in"><i></i>In range</div>
+      <div class="scale" aria-hidden="true"><div class="track"></div><div class="band" style="left:0;width:50%"></div><div class="mk in" style="left:6.5px"></div></div>
+      <div class="scale-n" aria-hidden="true"><span>0</span><span>60 min</span></div>
+    </div>
+    <div class="q">
+      <div class="top"><span class="nm">Full awakenings</span><span class="v">0<small>moments</small></span></div>
+      <div class="state in"><i></i>In range</div>
+      <div class="scale" aria-hidden="true"><div class="track"></div><div class="band" style="left:0;width:20%"></div><div class="mk in" style="left:6.5px"></div></div>
+      <div class="scale-n" aria-hidden="true"><span>0</span><span>5</span></div>
+    </div>
+
+    <div class="legend">
+      <span><i class="k-band"></i>Typical range</span>
+      <span><i class="k-in"></i>In range</span>
+      <span><i class="k-out"></i>Above or below</span>
+    </div>
+  </section>
+
+  <!-- 5. Activity -->
+  <section aria-labelledby="h-act">
+    <h2 id="h-act">Yesterday's activity · Mon 30 Nov</h2>
+    <p class="dek">Your steps and movement for the whole day, from your Fitbit.</p>
+    <div class="steps"><div class="big">3,410</div><div class="lab">Steps walked</div></div>
+    <div class="trio">
+      <div><b>2.41<small>km</small></b><div class="lab">Distance</div></div>
+      <div><b>2,210<small>kcal</small></b><div class="lab">Calories burned</div></div>
+      <div><b>12<small>min</small></b><div class="lab">Active zone minutes</div></div>
+    </div>
+  </section>
+
+  <!-- 6. Brief -->
+  <div class="brief">
+    <svg viewBox="0 0 260 168" aria-hidden="true">
+      <circle class="sun" cx="130" cy="62" r="22"/>
+      <circle class="core" cx="130" cy="62" r="2.5"/>
+      <g class="ray">
+        <line x1="130" y1="30" x2="130" y2="22"/><line x1="130" y1="94" x2="130" y2="102"/>
+        <line x1="98" y1="62" x2="90" y2="62"/><line x1="162" y1="62" x2="170" y2="62"/>
+        <line x1="107.4" y1="39.4" x2="101.7" y2="33.7"/><line x1="152.6" y1="39.4" x2="158.3" y2="33.7"/>
+        <line x1="107.4" y1="84.6" x2="101.7" y2="90.3"/><line x1="152.6" y1="84.6" x2="158.3" y2="90.3"/>
+      </g>
+      <path class="ln" d="M14 150c30-16 58-20 86-10s50 8 72-2 50-10 74 4"/>
+      <path class="ln" d="M4 160h252"/>
+      <path class="ln" d="M196 110l4 3 4-3M210 102l3 2.4 3-2.4"/>
+    </svg>
+    <h3>Your afternoon brief is ready</h3>
+    <a class="btn btn-coral" href="#">Open Claude Duet</a>
+  </div>
+
+  <footer>This sleep report is built from your Fitbit data.</footer>
+</main>
+</body>
+</html>
