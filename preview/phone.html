@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Phone preview</title>
+<style>html,body{margin:0;background:#000}#f{display:block;margin:0 auto;border:0;width:393px;background:#000}</style></head>
+<body><iframe id="f" title="Report at iPhone 15 Pro width"></iframe>
+<script>
+// Temporary preview: shows a report page in a 393px wide frame (iPhone 15 Pro width). Sample data only.
+var q=new URLSearchParams(location.search),p=q.get('p')||'',h=parseInt(q.get('h')||'852',10);
+var ok={'':'../index.html','midnight':'theme-midnight.html','morning':'theme-morning.html','afternoon':'theme-afternoon.html','evening':'theme-evening.html'};
+var f=document.getElementById('f');f.style.height=h+'px';f.src=(ok[p]||ok[''])+location.hash;
+</script></body></html>
