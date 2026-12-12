@@ -410,6 +410,7 @@ function readinessLine_(score, rsw, rd) {
     return 'Your body is still recovering, so take it easy and rest today.';
   }
   if (score < 65) {
+    if (rsw === 'Poor') return 'Your sleep the night before was short, so keep today steady.';
     if (rsw === 'Fair') return 'Your sleep was a little short, so keep today steady.';
     if (hrvLow) return 'Your heart rate variability is a bit low, so keep today steady.';
     if (rhrHigh) return 'Your resting heart rate is a little up, so keep today steady.';
