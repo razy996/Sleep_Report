@@ -7,7 +7,7 @@
 var TZ = 'Asia/Kuala_Lumpur';
 var APP_LINK = 'https://claude.ai/messages';
 var WELCOME = 1;  // welcome art: Planet rise (Ray's pick; other options removed)
-var LAUNCH = 2;   // Open Claude Duet animation: Star tunnel (Ray's pick; other options removed)
+var LAUNCH = 0;   // Open Claude Duet animation: 0 none (Ray, Dec 12: the app opens before it can be seen), 2 Star tunnel
 var LOOK = 2;     // report look: 2 Glass hero (Ray's pick), 1 plain Glass
 var WELCOME_MUSIC = 'https://bandcamp.com/EmbeddedPlayer/track=3600986132/size=large/bgcol=333333/linkcol=ffffff/minimal=true/transparent=true/';
 var RECENT_SLEEP_PENALTY = 50;
@@ -56,15 +56,13 @@ function icon_(name, color) {
 function tile_(t) { return '<div class="tile">' + icon_(t[0], '#E8A87C') + '<div class="v">' + t[2] + '</div><div class="l">' + t[1] + '</div></div>'; }
 function briefCard_(link, title, label, sub, part) {
   var arrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8A87C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
-  var fx = launchFx_(typeof LAUNCH === 'number' ? LAUNCH : 1);
-  var js = fx.js;
+  var fx = (typeof LAUNCH === 'number' && LAUNCH > 0) ? launchFx_(LAUNCH) : null;
   return '<div class="card brief"><div class="bsky" aria-hidden="true"><i class="bst"></i><i class="bglow"></i><i class="bpl"></i></div>' +
     '<div class="sunb">' + skyArt_(part) + '</div>' +
     (title ? '<div class="bt">' + title + '</div>' : '') +
-    '<a class="cta" href="' + esc_(link) + '" target="_top" onclick="return launch_(this)">' + label + arrow + '</a>' +
+    '<a class="cta" href="' + esc_(link) + '" target="_top"' + (fx ? ' onclick="return launch_(this)"' : '') + '>' + label + arrow + '</a>' +
     (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>' +
-    fx.html +
-    '<script>' + js + '</scr' + 'ipt>';
+    (fx ? fx.html + '<script>' + fx.js + '</scr' + 'ipt>' : '');
 }
 function welcome_(music, dateText) {
   var js = 'var wdone_=false;' +
@@ -271,7 +269,7 @@ function pageHtml_(sm) {
   var look = typeof LOOK === 'number' ? LOOK : 1;
   if (look === 2) css += LOOK2_CSS_;
   if (wel) css += welcomeArt_(typeof WELCOME === 'number' ? WELCOME : 1).css;
-  css += launchFx_(typeof LAUNCH === 'number' ? LAUNCH : 1).css;
+  if (typeof LAUNCH === 'number' && LAUNCH > 0) css += launchFx_(LAUNCH).css;
   // Readiness number sits in the exact middle of the ring, with its label tucked underneath.
   var lab = look === 2 ? 38 : (look === 3 ? 25 : 31);
   css += '.ring .in{position:relative}.num{line-height:1;padding-right:.03em;font-variant-numeric:lining-nums proportional-nums}' +
