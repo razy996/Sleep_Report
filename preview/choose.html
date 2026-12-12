@@ -50,23 +50,23 @@ h1{font-size:20px;font-weight:650;letter-spacing:-.01em;margin:2px 2px 12px}
 (function(){
 var S="eyJzdGFydCI6IjIwMjYtMTEtMzBUMjM6MTA6MDAuMDAwWiIsImVuZCI6IjIwMjYtMTItMDFUMDQ6NDU6MDAuMDAwWiIsImFzbGVlcCI6MzIyLCJpbkJlZCI6MzM1LCJhd2FrZSI6MTMsImVmZmljaWVuY3kiOjk2LCJzdGFnZXMiOnsiQVdBS0UiOjEzLCJMSUdIVCI6MTc3LCJERUVQIjo1NCwiUkVNIjo5MX0sInByb2Nlc3NpbmciOmZhbHNlLCJyYXRpbmciOnsic2NvcmUiOjU4LCJ3b3JkIjoiUG9vciIsImxpbmUiOiI1aCAyMm0gYXNsZWVwLCA0NSUgb2YgaXQgZGVlcCBvciBSRU0uIn0sInJociI6NjMsImhydiI6NDYsInF1YWxpdHkiOnsidG9Tb3VuZCI6MTgsImF3YWtlbmluZ3MiOjAsImludGVycnVwdGlvbnMiOjB9LCJyZWFkaW5lc3MiOnsic2NvcmUiOjY0LCJ3b3JkIjoiTW9kZXJhdGUiLCJkYXkiOiIyMDI2LTEyLTAxIiwiaHJ2V29yZCI6IkZhaXIiLCJyaHJXb3JkIjoiR29vZCIsImhydiI6NDYsImhydlVzdWFsIjo0OCwicmhyIjo2MywicmhyVXN1YWwiOjY0fSwiYWN0aXZpdHkiOnsiZGF5IjoiTW9uIDMwIE5vdiIsInN0ZXBzIjozNDEwLCJrbSI6Mi40MSwia2NhbCI6MjIxMCwiYXptIjoxMn0sInByZXZBc2xlZXAiOjE5MH0";
 var O={
-w:{name:"Welcome",hint:"It plays when the page opens. You can tap Open my report inside the preview.",replay:"Replay",o:[
- {n:"Planet rise",l:"A glowing planet edge with a small sun rising.",u:"welcome-v1.html"},
- {n:"Orbit",l:"A ringed planet with a little moon circling it.",u:"welcome-v2.html"},
- {n:"Eclipse",l:"A sun coming out of an eclipse, stars streaming.",u:"welcome-v3.html"}]},
+w:{name:"Welcome",hint:"Plays when the report opens. Tap Open my report inside to see the report.",replay:"Replay",o:[
+ {n:"Planet rise",l:"A glowing planet edge with a small sun rising.",u:"welcome-v1.html#d="+S},
+ {n:"Nebula glass",l:"Your greeting on a floating glass panel in a nebula.",u:"welcome-v2.html#d="+S},
+ {n:"Wormhole glow",l:"A far-off wormhole slowly turning, stars falling in.",u:"welcome-v3.html#d="+S}]},
 l:{name:"Launch",hint:"What plays when you tap Open Claude Duet. It repeats on its own.",replay:"Replay",o:[
- {n:"Warp speed",l:"Stars stretch into streaks and rush into a core.",u:"launch-v1.html"},
- {n:"Ring tunnel",l:"Warm rings rush at you and twist into a spiral.",u:"launch-v2.html"},
- {n:"Black hole",l:"A black hole opens and pulls you in.",u:"launch-v3.html"}]},
+ {n:"Wormhole",l:"Fly down a glowing 3D wormhole that twists and speeds up.",u:"launch-v1.html#d="+S},
+ {n:"Star tunnel",l:"Stars line a 3D tunnel and streak past on every side.",u:"launch-v2.html#d="+S},
+ {n:"Ring gate",l:"Fly through glowing rings, the last one opens into light.",u:"launch-v3.html#d="+S}]},
 t:{name:"Look",hint:"Scroll inside the phone to see every panel. Sample numbers, not your sleep.",replay:"Back to top",o:[
- {n:"Deep space",l:"Near-black space, coral glow, planet art.",u:"theme1.html#d="+S},
- {n:"Aurora glass",l:"Soft northern lights behind see-through panels.",u:"theme2.html"},
- {n:"Warm editorial",l:"Calm magazine style, big serif numbers.",u:"theme3.html"}]}};
+ {n:"Glass",l:"Deep space with layered glass panels.",u:"look-v1.html#d="+S},
+ {n:"Glass hero",l:"A big glowing readiness panel, compact tiles below.",u:"look-v2.html#d="+S},
+ {n:"Clear glass",l:"Lighter, airier glass with simple list rows.",u:"look-v3.html#d="+S}]}};
 var K=["w","l","t"],tab="w",cur={w:0,l:0,t:0},P={w:0,l:0,t:0},fr=document.getElementById("fr"),ph=document.getElementById("phone"),ld=document.getElementById("load"),tmr=0;
-try{var sv=JSON.parse(localStorage.getItem("srPicks")||"{}");K.forEach(function(k){if(sv[k]>=1&&sv[k]<=3){P[k]=sv[k];cur[k]=sv[k]-1}})}catch(e){}
+try{var sv=JSON.parse(localStorage.getItem("srPicks2")||"{}");K.forEach(function(k){if(sv[k]>=1&&sv[k]<=3){P[k]=sv[k];cur[k]=sv[k]-1}})}catch(e){}
 function $(i){return document.getElementById(i)}
 function size(){var vw=Math.min(window.innerWidth,480),vh=window.innerHeight;var s=Math.min((vw-60)/393,(vh-330)/852);s=Math.max(.56,Math.min(s,.86));ph.style.width=Math.round(393*s)+6+"px";ph.style.height=Math.round(852*s)+6+"px";fr.style.transform="scale("+s+")"}
-function save(){try{localStorage.setItem("srPicks",JSON.stringify(P))}catch(e){}}
+function save(){try{localStorage.setItem("srPicks2",JSON.stringify(P))}catch(e){}}
 function sumText(){return "Welcome "+(P.w||"–")+" · Launch "+(P.l||"–")+" · Look "+(P.t||"–")}
 function render(){
  var g=O[tab],i=cur[tab],o=g.o[i];
@@ -87,11 +87,11 @@ fr.addEventListener("load",function(){
  if(d){try{var st=d.createElement("style");st.textContent=".tag{display:none!important}";d.head.appendChild(st)}catch(e){}}
  fr.style.visibility="visible";ld.style.opacity=0;
  if(!d)return;
- if(tab==="l"){tmr=setTimeout(loop,700)}
- else if(tab==="t"){try{if(cur.t===0&&w.wopen_){w.wopen_()}else{var r=d.getElementById("report");if(r)w.scrollTo(0,r.getBoundingClientRect().top+w.pageYOffset)}}catch(e){}}
+ if(tab!=="w"){try{if(w.wopen_)w.wopen_()}catch(e){}}
+ if(tab==="l"){try{var c=d.querySelector(".cta");if(c){c.onclick=function(){return false};c.removeAttribute("target")}setTimeout(function(){try{w.scrollTo(0,d.body.scrollHeight)}catch(e){}},700)}catch(e){}tmr=setTimeout(loop,1500)}
 });
-function loop(){if(tab!=="l")return;play();tmr=setTimeout(loop,3600)}
-function play(){try{var c=fr.contentDocument.querySelector(".cta");if(c)c.click()}catch(e){}}
+function loop(){if(tab!=="l")return;play();tmr=setTimeout(loop,3000)}
+function play(){try{var w=fr.contentWindow,c=fr.contentDocument.querySelector(".cta");if(c&&w.launch_){w.launch_(c);setTimeout(function(){try{w.lxOff_()}catch(e){}},1700)}}catch(e){}}
 function replay(){
  if(tab==="l"){clearTimeout(tmr);loop();return}
  if(tab==="t"){try{fr.contentWindow.scrollTo({top:0,behavior:"smooth"})}catch(e){}return}
