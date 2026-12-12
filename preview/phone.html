@@ -3,5 +3,5 @@
 <body><iframe id="f" title="Report at phone width"></iframe>
 <script>
 var q=new URLSearchParams(location.search),h=parseInt(q.get('h')||'2300',10),w=parseInt(q.get('w')||'393',10);
-var f=document.getElementById('f');f.style.height=h+'px';f.style.width=w+'px';f.src='twoline.html'+location.hash;
+var f=document.getElementById('f');f.style.height=h+'px';f.style.width=w+'px';f.src=(q.get('f')||'twoline')+'.html'+location.hash;
 </script></body></html>
