@@ -405,14 +405,14 @@ function readinessArt_(kind) {
 function readinessLine_(score, rsw, rd) {
   var hrvLow = /poor/i.test((rd && rd.hrvWord) || ''), rhrHigh = /poor|fair/i.test((rd && rd.rhrWord) || '');
   if (score < 30) {
-    if (rsw === 'Poor') return 'Your sleep the night before was short, so your readiness is lower today.';
+    if (rsw === 'Poor') return 'You didn\'t sleep much last night, so your readiness is lower today.';
     if (hrvLow) return 'Your heart rate variability is lower than usual, so give your body a rest today.';
     if (rhrHigh) return 'Your resting heart rate is higher than usual, so give your body a rest today.';
     return 'Your body is still recovering, so take it easy and rest today.';
   }
   if (score < 65) {
-    if (rsw === 'Poor') return 'Your sleep the night before was short, so keep today steady.';
-    if (rsw === 'Fair') return 'Your sleep was a little short, so keep today steady.';
+    if (rsw === 'Poor') return 'You didn\'t sleep much last night, so keep today steady.';
+    if (rsw === 'Fair') return 'You slept a little less than usual, so keep today steady.';
     if (hrvLow) return 'Your heart rate variability is a bit low, so keep today steady.';
     if (rhrHigh) return 'Your resting heart rate is a little up, so keep today steady.';
     return 'You slept well, so your body is steady today.';
