@@ -414,7 +414,7 @@ function pageHtml_(sm) {
 function hm_(mins) { var h = Math.floor(mins / 60), m = Math.round(mins % 60); return h ? h + 'h ' + m + 'm' : m + 'm'; }
 function esc_(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function readinessColor_(score) {
-  return score == null ? '#8e8a94' : score >= 65 ? '#a3d18f' : score >= 30 ? 'rgb(var(--a2))' : '#f2705f';
+  return score == null ? '#8e8a94' : score >= 65 ? '#a3d18f' : score >= 30 ? '#eeb07f' : '#f2705f';
 }
 function readinessFigure_(score) {
   var kind = score >= 65 ? 'high' : score >= 30 ? 'mod' : 'low';
@@ -423,7 +423,7 @@ function readinessFigure_(score) {
     '<div class="rlab" style="color:' + readinessColor_(score) + '">' + words + '</div>';
 }
 function readinessTint_(score) {
-  return score == null ? '#1b1a22' : score >= 65 ? '#18271a' : score >= 30 ? 'rgba(var(--a2),.14)' : '#33181a';
+  return score == null ? '#1b1a22' : score >= 65 ? '#18271a' : score >= 30 ? '#2f2117' : '#33181a';
 }
 function readinessArt_(kind) {
   // Round art badges (drawn for this page): rocket for Push day, a planet in a steady orbit for Steady day, sleeping moon for Rest day.
