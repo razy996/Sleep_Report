@@ -408,10 +408,10 @@ function readinessLine_(score, rsw, rd) {
   var why;
   if (score < 30) {
     why = rsw === 'Poor' ? 'You didn\'t sleep much last night, so your readiness is lower today.'
-      : hrvLow ? 'Your heart rate variability is lower than usual, so your body needs rest.'
-      : rhrHigh ? 'Your resting heart rate is higher than usual, so your body needs rest.'
-      : 'Your body is still recovering.';
-    return why + ' Skip the gym and take it easy today.';
+      : hrvLow ? 'Your heart rate variability is lower than usual, so your readiness is lower today.'
+      : rhrHigh ? 'Your resting heart rate is higher than usual, so your readiness is lower today.'
+      : 'Your body is still recovering, so your readiness is lower today.';
+    return why + ' It might be a good day to skip the gym and rest.';
   }
   if (score < 65) {
     why = rsw === 'Poor' ? 'You didn\'t sleep much last night, so keep today steady.'
@@ -419,9 +419,9 @@ function readinessLine_(score, rsw, rd) {
       : hrvLow ? 'Your heart rate variability is a bit low, so keep today steady.'
       : rhrHigh ? 'Your resting heart rate is a little up, so keep today steady.'
       : 'You slept well, so your body is steady today.';
-    return why + ' A light workout or a walk is fine today.';
+    return why + ' It\'s a good day for a workout or a gym session.';
   }
-  return 'You\'re well recovered. It\'s a good day for a hard gym session.';
+  return 'You\'re well recovered, so it\'s a good day to push. It\'s a great day for a hard gym session.';
 }
 function skyArt_(part) {
   // Brief card icon by Kuala Lumpur time: sun rising, sun high, moon at dusk, or moon in a deep night sky.
