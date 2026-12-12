@@ -403,25 +403,21 @@ function readinessArt_(kind) {
   return A[kind] || A.low;
 }
 function readinessLine_(score, rsw, rd) {
-  // A plain reason, then one line of advice for the day (Ray, Dec 12).
   var hrvLow = /poor/i.test((rd && rd.hrvWord) || ''), rhrHigh = /poor|fair/i.test((rd && rd.rhrWord) || '');
-  var why;
   if (score < 30) {
-    why = rsw === 'Poor' ? 'You didn\'t sleep much last night, so your readiness is lower today.'
-      : hrvLow ? 'Your heart rate variability is lower than usual, so your readiness is lower today.'
-      : rhrHigh ? 'Your resting heart rate is higher than usual, so your readiness is lower today.'
-      : 'Your body is still recovering, so your readiness is lower today.';
-    return why + ' It might be a good day to skip the gym and rest.';
+    if (rsw === 'Poor') return 'You didn\'t sleep much last night, so your readiness is lower today.';
+    if (hrvLow) return 'Your heart rate variability is lower than usual, so give your body a rest today.';
+    if (rhrHigh) return 'Your resting heart rate is higher than usual, so give your body a rest today.';
+    return 'Your body is still recovering, so take it easy and rest today.';
   }
   if (score < 65) {
-    why = rsw === 'Poor' ? 'You didn\'t sleep much last night, so keep today steady.'
-      : rsw === 'Fair' ? 'You slept a little less than usual, so keep today steady.'
-      : hrvLow ? 'Your heart rate variability is a bit low, so keep today steady.'
-      : rhrHigh ? 'Your resting heart rate is a little up, so keep today steady.'
-      : 'You slept well, so your body is steady today.';
-    return why + ' It\'s a good day for a workout or a gym session.';
+    if (rsw === 'Poor') return 'You didn\'t sleep much last night, so keep today steady.';
+    if (rsw === 'Fair') return 'You slept a little less than usual, so keep today steady.';
+    if (hrvLow) return 'Your heart rate variability is a bit low, so keep today steady.';
+    if (rhrHigh) return 'Your resting heart rate is a little up, so keep today steady.';
+    return 'You slept well, so your body is steady today.';
   }
-  return 'You\'re well recovered, so it\'s a good day to push. It\'s a great day for a hard gym session.';
+  return 'You\'re well recovered, so it\'s a good day to push.';
 }
 function skyArt_(part) {
   // Brief card icon by Kuala Lumpur time: sun rising, sun high, moon at dusk, or moon in a deep night sky.
