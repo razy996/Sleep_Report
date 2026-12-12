@@ -1,4 +1,10 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Grid</title>
 <style>html,body{margin:0;background:#000;overflow:hidden}.row{display:flex;gap:24px;padding:0 0 0 24px}iframe{width:393px;border:0;background:#000;flex:none}</style></head>
 <body><div class="row"><iframe></iframe><iframe></iframe><iframe></iframe><iframe></iframe></div>
-<script>var q=new URLSearchParams(location.search),n=(q.get('o')||'midnight,morning,afternoon,evening').split(','),h=q.get('h')||'2300',f=document.querySelectorAll('iframe');document.querySelector('.row').style.marginTop='-'+(q.get('y')||'0')+'px';for(var i=0;i<4;i++){f[i].style.height=h+'px';if(n[i])var hs=location.hash.replace(/^#d=/,'').split('~'),hd=hs[i]||hs[0];f[i].src='t-'+n[i]+'.html?v='+(q.get('v')||'0')+(q.get('w')==='1'?'&w=1':'')+'#d='+hd;else f[i].style.display='none';}</script></body></html>
+<script>var q=new URLSearchParams(location.search),h=q.get('h')||'2300',f=document.querySelectorAll('iframe'),row=document.querySelector('.row'),hs=location.hash.replace(/^#d=/,'').split('~'),k=0;
+function load(n,w){k++;row.style.marginTop='0px';for(var i=0;i<4;i++){f[i].style.height=h+'px';if(n[i]){f[i].style.display='';f[i].src='t-'+n[i]+'.html?v='+(q.get('v')||'0')+'.'+k+(w?'&w=1':'')+'#d='+(hs[i]||hs[0])+(w?'&x=g'+k:'');}else{f[i].style.display='none';f[i].src='about:blank';}}}
+load((q.get('o')||'midnight,morning,afternoon').split(','),q.get('w')==='1');
+var Y={'1':0,'2':960,'3':1300};
+document.addEventListener('keydown',function(e){var c=e.key;if(Y[c]!==undefined)row.style.marginTop='-'+Y[c]+'px';
+else if(c==='m')load(['midnight','midnight','midnight']);else if(c==='o')load(['morning','morning','morning']);else if(c==='a')load(['afternoon','afternoon','afternoon']);else if(c==='e')load(['evening','evening','evening']);
+else if(c==='x'){hs=[hs[1]||hs[0]];load(['midnight','morning','afternoon'],true);}else if(c==='y'){load(['evening'],true);}});</script></body></html>
