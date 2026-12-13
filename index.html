@@ -10,7 +10,9 @@ var WELCOME = 1;  // welcome art: Planet rise (Ray's pick; other options removed
 var LAUNCH = 0;   // Open Claude Duet animation: 0 none (Ray, Dec 12: the app opens before it can be seen), 2 Star tunnel
 var LOOK = 2;     // report look: 2 Glass hero (Ray's pick), 1 plain Glass
 var WELCOME_MUSIC = 'https://bandcamp.com/EmbeddedPlayer/track=3600986132/size=large/bgcol=333333/linkcol=ffffff/minimal=true/transparent=true/';
-var RECENT_SLEEP_PENALTY = 50;
+var RECENT_SLEEP_PENALTY = 45;
+var RECENT_SLEEP_POOR = 285;
+var RECENT_SLEEP_FAIR = 330;
 var QUALITY_RANGES = {
   toSound:       { lo: 0, hi: 30, max: 120 },   // time to sound sleep, minutes
   interruptions: { lo: 0, hi: 30, max: 60 },    // minutes awake in the middle of the night
@@ -111,9 +113,10 @@ function musicCard_(music) {
 }
 function recentSleepWord_(sm) {
   if (!sm || sm.asleep == null) return null;
-  if (sm.prevAsleep != null && sm.prevAsleep < 226) return 'Poor';
-  var m = sm.prevAsleep != null ? Math.min(sm.asleep, sm.prevAsleep) : sm.asleep;
-  return m < 330 ? 'Fair' : 'Good';
+  var v = [sm.asleep, sm.prevAsleep, sm.prev2Asleep].filter(function (x) { return x != null; });
+  var avg = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
+  if (v.length >= 2 && avg < RECENT_SLEEP_POOR) return 'Poor';
+  return avg < RECENT_SLEEP_FAIR ? 'Fair' : 'Good';
 }
 function readinessShown_(rd, rsw) {
   if (!rd) return null;
@@ -456,23 +459,23 @@ function readinessArt_(kind) {
   return A[kind] || A.low;
 }
 function readinessLine_(score, rsw, rd) {
-  // A plain reason, then one line of advice for the day (Ray's picks, Dec 12).
+  // A plain reason, then one line of advice for the day (Ray's picks, Dec 12). Every line is kept
+  // short enough to fit on 2 lines on an iPhone (Ray, Dec 13). On a moderate day after short recent
+  // sleep, the advice says a light workout is enough and doesn't suggest the gym.
   var hrvLow = /poor/i.test((rd && rd.hrvWord) || ''), rhrHigh = /poor|fair/i.test((rd && rd.rhrWord) || '');
-  var why;
   if (score < 30) {
-    why = rsw === 'Poor' ? 'Your body didn\'t recover much while you slept.'
-      : hrvLow ? 'Your heart rate variability is lower than usual, so give your body some time to recharge.'
-      : rhrHigh ? 'Your resting heart rate is higher than usual, so give your body some time to recharge.'
-      : 'Give your body some time to recharge.';
-    return why + ' It might be a good day to take it easy and rest.';
+    var rest = ' It might be a good day to take it easy and rest.';
+    return (rsw === 'Poor' ? 'Your body didn\'t recover much while you slept.'
+      : hrvLow ? 'Your heart rate variability is low.'
+      : rhrHigh ? 'Your resting heart rate is up.'
+      : 'Give your body some time to recharge.') + rest;
   }
   if (score < 65) {
-    why = rsw === 'Poor' ? 'You didn\'t sleep much last night, so keep today steady.'
-      : rsw === 'Fair' ? 'You slept a little less than usual, so keep today steady.'
-      : hrvLow ? 'Your heart rate variability is a bit low, so keep today steady.'
-      : rhrHigh ? 'Your resting heart rate is a little up, so keep today steady.'
-      : 'You slept well, so your body is steady today.';
-    return why + ' It\'s a good day for a light workout or a gym session.';
+    if (rsw === 'Poor') return 'You haven\'t slept much lately, so keep today steady. A light workout is enough.';
+    if (rsw === 'Fair') return 'You slept a bit less than usual, so keep today steady. A light workout is enough.';
+    if (hrvLow) return 'Your heart rate variability is a bit low. It\'s a good day for a light workout.';
+    if (rhrHigh) return 'Your resting heart rate is a little up. It\'s a good day for a light workout.';
+    return 'You slept well, so your body is steady today. It\'s a good day for a light workout or a gym session.';
   }
   return 'You\'re well recovered, so it\'s a good day to push. Your body is ready to work hard in the gym today.';
 }
